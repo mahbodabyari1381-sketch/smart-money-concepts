@@ -56,6 +56,7 @@
   <span class="tag">چند رنج معتبر</span>
   <span class="tag">سطح شکست C8</span>
   <span class="tag">لغو در R قابل تنظیم</span>
+  <span class="tag">گزینهٔ آخرین رنج قبل شروع</span>
 </header>
 
 <div class="wrap">
@@ -160,9 +161,8 @@ c8i.forEach((idx,k)=>{
   g3.appendChild(el("line",{x1:x,y1:yOf(c.h),x2:x,y2:yOf(c.l),stroke:"#e0524d","stroke-width":2}));
   g3.appendChild(el("rect",{x:x-cw/2,y:yOf(Math.max(c.o,c.c)),width:cw,height:Math.max(2,yOf(Math.min(c.o,c.c))-yOf(Math.max(c.o,c.c))),fill:"#e0524d"}));
 });
-// جعبه FVG نزولی C8: [High(C3)=30.95 , Low(C1)=31.00]
-g3.appendChild(el("rect",{x:xOf(c8i[0])-cw,y:yOf(31.00),width:xOf(c8i[2])-xOf(c8i[0])+cw*2,height:yOf(blPrice)-yOf(31.00),fill:"rgba(224,82,77,0.16)",stroke:"#e0524d","stroke-width":1.5,"stroke-dasharray":"4 3"}));
-g3.appendChild(el("text",{x:xOf(c8i[0])-cw,y:yOf(31.02)-2,fill:"#ff8b86","font-size":12,"font-weight":"700"})).textContent="۳) C8 (نزولی، مخالف رنج — قبل M8)";
+// C8 candles are highlighted only for the lesson; the robot draws only the break-level line in step 4.
+g3.appendChild(el("text",{x:xOf(c8i[0])-cw,y:yOf(31.12)-2,fill:"#ff8b86","font-size":12,"font-weight":"700"})).textContent="۳) C8 (نزولی، قبل M8 — فقط خط شکست رسم می‌شود)";
 // نشانگر تماس بیرون/داخل رنج
 g3.appendChild(el("text",{x:xOf(c8i[2])+6,y:yOf(30.84),fill:"#ff8b86","font-size":10})).textContent="یک شمع بیرون رنج";
 
@@ -174,22 +174,22 @@ g4.appendChild(el("text",{x:X0+6,y:yOf(blPrice)-6,fill:"#ff8b86","font-size":12,
 /* گام ۵: M8 (صعودی، روی سطح شکست) */
 const g5=layer(5);
 const m8i=[32,33,34];
-const m8c=[{o:30.93,h:30.95,l:30.89,c:30.91},{o:30.91,h:30.98,l:30.88,c:30.96},{o:30.99,h:31.08,l:30.97,c:31.05}];
+const m8c=[{o:30.85,h:30.90,l:30.80,c:30.88},{o:30.91,h:30.93,l:30.89,c:30.92},{o:31.02,h:31.08,l:31.00,c:31.05}];
 m8i.forEach((idx,k)=>{
   const c=m8c[k],x=xOf(idx);
   const up=c.c>=c.o; const col=up?"#3ec97a":"#e0524d";
   g5.appendChild(el("line",{x1:x,y1:yOf(c.h),x2:x,y2:yOf(c.l),stroke:col,"stroke-width":2}));
   g5.appendChild(el("rect",{x:x-cw/2,y:yOf(Math.max(c.o,c.c)),width:cw,height:Math.max(2,yOf(Math.min(c.o,c.c))-yOf(Math.max(c.o,c.c))),fill:col}));
 });
-// جعبه FVG صعودی M8: [High(C1)=30.95 , Low(C3)=30.97] روی سطح شکست
-g5.appendChild(el("rect",{x:xOf(m8i[0])-cw,y:yOf(30.97),width:xOf(m8i[2])-xOf(m8i[0])+cw*2,height:yOf(blPrice)-yOf(30.97),fill:"rgba(176,111,230,0.20)",stroke:"#b06fe6","stroke-width":1.5,"stroke-dasharray":"4 3"}));
-g5.appendChild(el("text",{x:xOf(m8i[0])-cw,y:yOf(30.99)-2,fill:"#d3a8f5","font-size":12,"font-weight":"700"})).textContent="۵) M8 (صعودی، گپ دقیقاً روی سطح شکست)";
+// Golden gap: [High(C1)=30.90 , Low(C3)=31.00]. Break level 30.95 is inside it.
+g5.appendChild(el("rect",{x:xOf(m8i[0])-cw,y:yOf(31.00),width:xOf(m8i[2])-xOf(m8i[0])+cw*2,height:yOf(30.90)-yOf(31.00),fill:"rgba(176,111,230,0.20)",stroke:"#b06fe6","stroke-width":1.5,"stroke-dasharray":"4 3"}));
+g5.appendChild(el("text",{x:xOf(m8i[0])-cw,y:yOf(31.08)-2,fill:"#d3a8f5","font-size":12,"font-weight":"700"})).textContent="۵) M8 (سطح شکست داخل گپ طلایی)";
 
 /* گام ۶: ورود / SL / TP */
 const g6=layer(6);
-const entry=blPrice, sl=30.82, tp=31.25;
+const entry=30.90, sl=30.80, tp=31.20; // Example uses GapStart; GapEnd is also configurable.
 g6.appendChild(el("line",{x1:X0,y1:yOf(entry),x2:X1,y2:yOf(entry),stroke:"#b06fe6","stroke-width":2,"stroke-dasharray":"6 4"}));
-g6.appendChild(el("text",{x:X1-150,y:yOf(entry)-6,fill:"#d3a8f5","font-size":11,"font-weight":"700"})).textContent="۶) BUY LIMIT Entry = سطح شکست";
+g6.appendChild(el("text",{x:X1-150,y:yOf(entry)-6,fill:"#d3a8f5","font-size":11,"font-weight":"700"})).textContent="۶) BUY LIMIT = GapStart (قابل انتخاب)";
 g6.appendChild(el("line",{x1:X0,y1:yOf(sl),x2:X1,y2:yOf(sl),stroke:"#e0524d","stroke-width":1.5,"stroke-dasharray":"3 3"}));
 g6.appendChild(el("text",{x:X1-90,y:yOf(sl)-4,fill:"#ff8b86","font-size":11})).textContent="SL";
 g6.appendChild(el("line",{x1:X0,y1:yOf(tp),x2:X1,y2:yOf(tp),stroke:"#3ec97a","stroke-width":1.5,"stroke-dasharray":"3 3"}));
@@ -218,7 +218,7 @@ g8.appendChild(el("text",{x:X0+22,y:TOP+408,fill:"#e7c9d4","font-size":11})).tex
 /* گام ۹: جریان کلی */
 const g9=layer(9);
 g9.appendChild(el("rect",{x:X0,y:TOP+H-20,width:X1-X0,height:0}));
-g9.appendChild(el("text",{x:X0+6,y:TOP+H-6,fill:"#9fb0c8","font-size":12})).textContent="۹) جریان: RangeZones → C8 (مخالف، لمس رنج) → Break Level → M8 (روی سطح) → Entry → لغو در R";
+g9.appendChild(el("text",{x:X0+6,y:TOP+H-6,fill:"#9fb0c8","font-size":12})).textContent="۹) جریان: RangeZones → C8 → Break Level → M8 (سطح داخل گپ) → Limit → لغو در R";
 
 /* ---------- دادهٔ مراحل ---------- */
 const steps=[
@@ -227,30 +227,31 @@ const steps=[
      <li><b>شروع و پایان</b> هر دو در پارامترها قابل تنظیم‌اند (پیش‌فرض ۰۹:۳۰ تا ۱۷:۰۰ نیویورک).</li>
      <li>در ساعت پایان، تمام پوزیشن‌ها و سفارش‌های حساب (نه فقط این ربات) بسته/کنسل می‌شوند.</li>
      <li>محاسبهٔ رنج از یک ساعت <b>مجزا و قابل تنظیم</b> آغاز می‌شود (لزوماً هم‌زمان با شروع ربات نیست).</li></ul>`},
- {t:"RANGE ZONES — چند رنج معتبر",
-  d:`برخلاف قبل که فقط «اولین گپ» رنج بود، حالا <b>تمام گپ‌های واجد شرایط</b> از ساعت محاسبهٔ رنج تا پایان ساعت ربات معتبرند.<ul>
-     <li>هر رنج = کل محدودهٔ شمع وسطی <b>C2</b> (Low..High) اولین گپ واجد شرایط روی تایم‌فریم رنج.</li>
-     <li>گپ واجد شرایط = FVG ۳شمعی (فاصله ≥ ۰٫۵ tick) + رعایت پیشروی (Close فراتر از کندل قبل).</li>
-     <li>الگو فقط کافیست با <b>حداقل یکی</b> از رنج‌ها تماس داشته باشد؛ جهت معامله = جهت همان رنج.</li>
-     <li>پس در یک روز هم Buy و هم Sell ممکن است (بسته به صعودی/نزولی بودن رنج‌ها).</li></ul>`},
+ {t:"RANGE ZONES — حالت اعتبار رنج",
+  d:`پارامتر <b>Range Zone Validity Mode</b> دو حالت دارد:<ul>
+     <li><b>AllQualifiedRanges (پیش‌فرض):</b> همهٔ گپ‌های واجد شرایط از Range Calculation Start تا پایان ربات معتبرند؛ اگر چند رنج سازگار باشد، قدیمی‌ترین رنج جهت معامله را تعیین می‌کند.</li>
+     <li><b>LastRangeBeforeBotStart:</b> فقط <b>آخرین رنج کلی</b> که کندل C3 آن تا <b>NY Start</b> بسته شده باشد معتبر است؛ جهت معامله از همین رنج می‌آید.</li>
+     <li>هر رنج = محدودهٔ شمع وسطی <b>C2</b> (Low..High) روی تایم‌فریم رنج.</li>
+     <li>برای حالت جدید، <b>Range Calculation Start باید قبل از NY Start</b> باشد؛ با ساعت‌های پیش‌فرض برابر، رنج قبل از شروع وجود نخواهد داشت.</li>
+     <li>Length نمایش جعبهٔ رنج همان <b>RangeZoneExtendBars</b> است و با validity تا پایان ربات یکی نیست.</li></ul>`},
  {t:"C8 — سه‌کندلی مخالف رنج",
   d:`اولین ۳شمعی که گپ می‌دهد <b>در جهت مخالف رنج</b> است (در مثال ما رنج صعودی ⇒ C8 نزولی).<ul>
      <li><b>شرط تماس با رنج:</b> یک شمع <b>بیرون</b> رنج + یک شمع <b>داخل</b> رنج.</li>
      <li>C8 حتماً <b>قبل</b> از M8 شکل می‌گیرد.</li>
      <li>فیلتر Close (مربوط به M7) برداشته شده است چون M7 نداریم.</li>
-     <li>در چارت: ناحیهٔ قرمز = گپ نزولی C8 که یک شمع‌اش بیرون و یکی داخل رنج است.</li></ul>`},
+     <li>در چارت آموزشی شمع‌های C8 هایلایت می‌شوند؛ ربات از C8 فقط <b>خط سطح شکست</b> را رسم می‌کند.</li></ul>`},
  {t:"سطح شکست C8 (Break Level)",
   d:`طبق تأیید تو، سطح شکست دقیقاً این است:<ul>
      <li>C8 <b>صعودی</b> ⇒ سطح شکست = <b>Low(C1)</b>ِ C8</li>
      <li>C8 <b>نزولی</b> ⇒ سطح شکست = <b>High(C3)</b>ِ C8</li></ul>
-     ربات <b>فقط این خط</b> را از C8 روی چارت می‌کشد (رنگ: سبز برای C8 صعودی، قرمز کمرنگ برای نزولی). این خط ورود و محل استقرار M8 را تعیین می‌کند.`},
- {t:"M8 — Golden FVG روی سطح شکست",
+     ربات <b>فقط این خط</b> را از C8 روی چارت می‌کشد (رنگ: سبز برای C8 صعودی، قرمز کمرنگ برای نزولی). این خط باید <b>داخل گپ M8</b> قرار گیرد.`},
+ {t:"M8 — Golden FVG با سطح شکست داخل گپ",
   d:`اولین ۳شمعی که گپ می‌دهد <b>در جهت رنج</b> (و خلاف جهت C8) باشد — در مثال ما رنج صعودی ⇒ M8 صعودی.<ul>
-     <li><b>شرط طلایی:</b> گپ M8 باید <b>دقیقاً روی سطح شکست</b> باشد؛ یعنی بدنه/ناحیهٔ گپ روی خط قرار گیرد و <b>هیچ شمعی</b> (اپن/کلوز/سایه) روی آن خط نباشد.</li>
-     <li>در چارت: ناحیهٔ بنفش کمرنگ = گپ صعودی M8 که دقیقاً روی خط سطح شکست نشسته است.</li></ul>`},
+     <li><b>شرط طلایی:</b> سطح شکست C8 باید <b>داخل گپ M8</b> باشد و <b>هیچ شمعی</b> (بدنه، اپن/کلوز یا سایه) از آن خط عبور نکند.</li>
+     <li>در چارت: ناحیهٔ بنفش کمرنگ = گپ M8؛ خط سطح شکست داخل آن قرار دارد.</li></ul>`},
  {t:"ورود / حد ضرر / حد سود",
   d:`<ul>
-     <li><b>ورود (Entry):</b> دقیقاً روی سطح شکست؛ سفارش <b>Buy Limit</b>.</li>
+     <li><b>ورود (Entry):</b> سفارش <b>Buy Limit/Sell Limit</b> روی <b>GapStart</b> یا <b>GapEnd</b>؛ محل آن مستقل از خط سطح شکست و قابل تنظیم است. مثال چارت روی GapStart است.</li>
      <li><b>SL:</b> زیر ناحیه (با امکان افزودن Manual Spread).</li>
      <li><b>TP:</b> بر اساس نسبت ریسک‌به‌سود (RR) قابل تنظیم (۱:۱ تا ۱:۴ یا دلخواه).</li>
      <li>حجم بر اساس درصد یا مبلغ ثابت USD با گرد کردن Down و چک‌های سخت‌گیرانه محاسبه می‌شود.</li></ul>
@@ -266,9 +267,9 @@ const steps=[
      <li><b>گیت in-range</b> (همپوشانی C8/M7 با رنج).</li>
      <li><b>نقدینگی / Liquidity</b> (sweep و close-beyond-liquidity).</li></ul>`},
  {t:"جریان کلی استراتژی",
-  d:`خلاصهٔ کل منطق به ترتیب:<br><b>RangeZones → C8 (مخالف، لمس رنج) → Break Level → M8 (روی سطح) → Entry → لغو در R</b><br><br>
+  d:`خلاصهٔ کل منطق به ترتیب:<br><b>RangeZones → C8 (مخالف، بیرون+داخل رنج) → Break Level → M8 (سطح شکست داخل گپ) → Limit (GapStart/GapEnd) → لغو در R</b><br><br>
      ربات روی چارت فقط این‌ها را می‌کشد:<ol>
-     <li>جعبه‌های <b>زرد</b> رنج (چندتایی).</li>
+     <li>جعبه و خطوط <b>رنج</b>، با طول نمایش RangeZoneExtendBars.</li>
      <li>خط <b>سطح شکست C8</b> (سبز/قرمز کمرنگ).</li>
      <li>ناحیهٔ <b>بنفش کمرنگ</b> M8.</li></ol>`},
  {t:"پارامترهای قابل تنظیم (دفتر ۱)",
@@ -276,28 +277,32 @@ const steps=[
      <tr><th>پارامتر</th><th>توضیح</th><th>پیش‌فرض</th></tr>
      <tr><td>NY Start / End</td><td>پنجره فعالیت ربات</td><td>۰۹:۳۰ – ۱۷:۰۰</td></tr>
      <tr><td>Range Calculation Start</td><td>ساعت شروع محاسبهٔ رنج (مجزا)</td><td>۰۹:۳۰</td></tr>
+     <tr><td>Range Zone Validity Mode</td><td>همهٔ رنج‌ها یا فقط آخرین رنج کامل قبل NY Start</td><td>AllQualifiedRanges</td></tr>
      <tr><td>Range Timeframe</td><td>تایم‌فریم رنج (M5/M15/M30/H1/H4)</td><td>M5</td></tr>
      <tr><td>Range Progression Basis</td><td>مبنای پیشروی (Close / HighStair)</td><td>CloseBeyondPrevHigh</td></tr>
-     <tr><td>C8 Timing</td><td>فقط قبل M8 (چون M7 حذف شد)</td><td>BeforeM8Only</td></tr>
-     <tr><td>Cancel Limit At R</td><td>لغو لیمیت در چند R (جایگزین ۱R)</td><td>۱٫۰</td></tr>
+     <tr><td>Gap Alignment</td><td>سطح شکست C8 داخل گپ M8 باشد، با عبور نکردن هیچ کندلی</td><td>Inside golden gap</td></tr>
+     <tr><td>Limit Placement</td><td>محل لیمیت: ابتدای گپ یا انتهای گپ</td><td>GapEnd</td></tr>
+     <tr><td>Cancel Limit At R</td><td>لغو لیمیت در چند R (جایگزین ۱R ثابت)</td><td>۱٫۰</td></tr>
      <tr><td>Break Level (C8)</td><td>High(C3) نزولی / Low(C1) صعودی</td><td>—</td></tr>
      </table>`},
  {t:"نمایش‌های بصری ربات (دفتر ۲)",
   d:`دقیقاً همان چیزی که ربات روی چارت می‌کشد — چیز دیگری اضافه نمی‌شود:<ul>
-     <li><b>جعبه‌های زرد رنج:</b> یکی برای هر رنج واجد شرایط (چندتایی)، با امتداد تا انتهای روز.</li>
+     <li><b>جعبه و خطوط رنج:</b> برای رنج‌های معتبر انتخاب‌شده؛ طول نمایش همان RangeZoneExtendBars است، نه اعتبار تا پایان ربات.</li>
      <li><b>خط سطح شکست C8:</b> فقط این خط از C8؛ سبز وقتی C8 صعودی، قرمز کمرنگ وقتی نزولی.</li>
-     <li><b>ناحیهٔ بنفش کمرنگ M8:</b> جعبهٔ FVG صعودی/نزولی روی سطح شکست.</li></ul>
-     <i>خطوط ورود/SL/TP، متن استاتوس، و جعبه‌های M7/M8 حذف شده‌اند.</i>`},
+     <li><b>ناحیهٔ بنفش کمرنگ M8:</b> جعبهٔ FVG صعودی/نزولی با سطح شکست داخل گپ.</li>
+     <li><b>خط ورود/SL/TP:</b> ربات آن‌ها را روی چارت نمی‌کشد؛ خطوط چارت آموزشی فقط برای توضیح هستند. متن استاتوس و جعبهٔ M7 حذف شده‌اند.</li></ul>
+     <i>نمایش‌های واقعی ربات فقط موارد بالا هستند.</i>`},
  {t:"خلاصه نهایی و تأیید (دفتر ۳)",
   d:`این نسخهٔ نهایی آمادهٔ اعمال روی کد است. چک‌لیست تغییرات:<ol>
      <li>حذف کامل M7 و شروط وابسته.</li>
-     <li>چند رنج معتبر (هر گپ واجد شرایط) + فیلتر تماس با هر رنج.</li>
+     <li>رنج: پیش‌فرض همهٔ رنج‌های واجد شرایط؛ حالت اختیاری فقط آخرین رنج کلی که C3 آن تا NY Start بسته شده باشد.</li>
      <li>C8 = اولین ۳شمعی مخالف رنج که یکی بیرون و یکی داخل رنج باشد، حتماً قبل M8.</li>
-     <li>سطح شکست = High(C3) نزولی / Low(C1) صعودی (فقط این خط رسم شود).</li>
-     <li>M8 = اولین ۳شمعی هم‌جهت رنج که گپش دقیقاً روی سطح شکست باشد.</li>
+     <li>سطح شکست = High(C3) نزولی / Low(C1) صعودی؛ از C8 فقط همین خط رسم شود.</li>
+     <li>M8 = اولین ۳شمعی هم‌جهت رنج که سطح شکست C8 داخل گپش باشد و هیچ شمعی از آن خط عبور نکند.</li>
+     <li>لیمیت روی GapEnd (پیش‌فرض) یا GapStart؛ مثال چارت GapStart است.</li>
      <li>حذف قوانین بسته‌شدن / in-range / نقدینگی.</li>
      <li>لغو لیمیت ۱R → پارامتر R قابل تنظیم (پیش‌فرض ۱٫۰).</li>
-     <li>نمایش بصری: جعبه‌های زرد + خط سطح شکست + ناحیهٔ بنفش M8.</li></ol>
+     <li>نمایش بصری: جعبه و خطوط رنج + خط سطح شکست + ناحیهٔ بنفش M8.</li></ol>
      وقتی بگویی <b>«کد را ویرایش کن»</b>، دقیقاً بر اساس این چک‌لیست در فایل اعمال می‌شود.`}
 ];
 
